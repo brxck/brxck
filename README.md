@@ -1,9 +1,9 @@
-### Brock McElroy—@brxck :lizard:
+```yaml
+# hi, i'm brock.
 
-Hi, I'm Brock.
+occupation : building owner.com
+  location : portland, oregon
 
-When I'm not coding I prefer to be in a hammock or planning a backpacking trip into the wilderness. :evergreen_tree:
-
-### Find me at
-
-[brxck.dev](https://brxck.dev)
+      site : brxck.dev
+  linkedin : linkedin.com/in/brockmcelroy
+```
