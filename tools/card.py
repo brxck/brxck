@@ -1,13 +1,12 @@
-"""Build card.svg: the brxck.dev landing page as a static SVG for the GitHub profile.
+"""Build the profile card: the brxck.dev landing page as static SVGs in GitHub's own colors.
 
-Ports the wings and sequoia grove from brxck.dev's index.html to Python, then lays the
-dithered portrait and the menu over them. Usage: python3 tools/card.py assets/portrait.png assets/card.svg
-(portrait.png comes from brxck.dev, made by its tools/dither.py)
+Ports the wings and sequoia grove from brxck.dev's index.html to Python and lays the menu
+over them. Writes one SVG per GitHub theme. Usage: python3 tools/card.py assets
 """
-import base64, math, sys
+import math, sys
 from html import escape
 
-COLS, ROWS = 96, 36
+COLS, ROWS = 96, 22
 FS = 14                      # font size, px
 CW, CH = FS * 0.6, FS * 1.15  # Courier cell size
 
@@ -143,41 +142,48 @@ def runs(row):
         else: out.append([c, k])
     return [tuple(r) for r in out]
 
-def main(portrait, dst):
-    cells = grid(COLS, ROWS)
+FONT = 'ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace'
+# GitHub's Primer colors: page background, muted text, default text, link, then the ASCII inks
+THEMES = {
+    'dark': dict(bg='#0d1117', muted='#9198a1', fg='#f0f6fc', link='#4493f8',
+                 g=['#21262d', '#2f353d', '#3d444d', '#656c76'], t=['#151b23', '#1a2029', '#212830']),
+    'light': dict(bg='#ffffff', muted='#59636e', fg='#1f2328', link='#0969da',
+                  g=['#dfe3e8', '#c8ced5', '#a9b1ba', '#818b98'], t=['#f6f8fa', '#eff2f5', '#e6eaef']),
+}
+
+def svg(cells, c):
     W, H = COLS * CW, ROWS * CH
-    png = base64.b64encode(open(portrait, 'rb').read()).decode()
-    P = 192; py = 2 * CH
     menu = [
         [('           ', ''), ("hi, i'm brock.", 'w')],
         [],
         [('  occupation : building ', ''), ('owner.com', 'a')],
-        [('    location : portland, ', ''), ('oregon', 'a')],
+        [('    location : portland, ', ''), ('oregon', 'w')],
         [],
         [('      ', ''), ('github', 'w'), (' » code over ', ''), ('here', 'a')],
         [('    ', ''), ('linkedin', 'w'), (' » work over ', ''), ('here', 'a')],
     ]
     mw = max(sum(len(t) for t, _ in l) for l in menu)
     mx = (COLS - mw) // 2
-    my = math.ceil((py + P) / CH) + 2
+    my = (ROWS - len(menu)) // 2 - 2
+    css = (f'text{{font-family:{FONT};font-size:{FS}px;fill:{c["muted"]};white-space:pre}}'
+           + ''.join(f'.g{i}{{fill:{v}}}' for i, v in enumerate(c['g']))
+           + ''.join(f'.t{i}{{fill:{v}}}' for i, v in enumerate(c['t']))
+           + f'.w{{fill:{c["fg"]};font-weight:600}}.a{{fill:{c["link"]}}}')
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.0f}" height="{H:.0f}" viewBox="0 0 {W:.1f} {H:.1f}" role="img">',
-           "<title>brock mcelroy: hi, i'm brock. building owner.com, from portland, oregon.</title>",
-           '<style>text{font-family:"Courier New",Courier,monospace;font-size:%dpx;fill:#859d98;white-space:pre}'
-           '.g0{fill:#1b4a3e}.g1{fill:#00573f}.g2{fill:#007259}.g3{fill:#3f9c7c}'
-           '.t0{fill:#151d1e}.t1{fill:#1b2b2b}.t2{fill:#26423d}.w{fill:#fff}.a{fill:#8bffab}'
-           'image{image-rendering:pixelated}</style>' % FS,
-           f'<rect width="100%" height="100%" rx="6" fill="#0f1214"/>',
-           '<g xml:space="preserve">']
-    for y, row in enumerate(cells):
-        out.append(text_row(y, runs(row)))
+           "<title>hi, i'm brock. building owner.com, from portland, oregon.</title>",
+           f'<style>{css}</style>', '<g xml:space="preserve">']
+    out += [text_row(y, runs(row)) for y, row in enumerate(cells)]
     out.append('</g>')
-    out.append(f'<image x="{(W - P) / 2:.1f}" y="{py:.1f}" width="{P}" height="{P}" href="data:image/png;base64,{png}"/>')
-    out.append(f'<rect x="{(mx - 2) * CW:.1f}" y="{(my - 0.6) * CH:.1f}" width="{(mw + 4) * CW:.1f}" height="{(len(menu) + 1.2) * CH:.1f}" fill="#0f1214"/>')
+    out.append(f'<rect x="{(mx - 2) * CW:.1f}" y="{(my - 0.6) * CH:.1f}" width="{(mw + 4) * CW:.1f}" height="{(len(menu) + 1.2) * CH:.1f}" fill="{c["bg"]}"/>')
     out.append('<g xml:space="preserve">')
-    for i, l in enumerate(menu):
-        if l: out.append(text_row(my + i, l, mx))
+    out += [text_row(my + i, l, mx) for i, l in enumerate(menu) if l]
     out.append('</g></svg>')
-    open(dst, 'w').write('\n'.join(out) + '\n')
+    return '\n'.join(out) + '\n'
+
+def main(outdir):
+    cells = grid(COLS, ROWS)
+    for name, c in THEMES.items():
+        open(f'{outdir}/card-{name}.svg', 'w').write(svg(cells, c))
 
 if __name__ == '__main__':
-    main(*sys.argv[1:3])
+    main(sys.argv[1])
