@@ -1,9 +1,9 @@
-### Brock McElroy—@brxck :lizard:
+<p align="center">
+  <a href="https://brxck.dev"><img src="assets/card.svg" alt="hi, i'm brock. occupation: building owner.com. location: portland, oregon." width="806"></a>
+</p>
 
-Hi, I'm Brock.
-
-When I'm not coding I prefer to be in a hammock or planning a backpacking trip into the wilderness. :evergreen_tree:
-
-### Find me at
-
-[brxck.dev](https://brxck.dev)
+<p align="center">
+  <code><a href="https://brxck.dev">brxck.dev</a> » more over here</code>
+  &nbsp;
+  <code><a href="https://www.linkedin.com/in/brockmcelroy/">linkedin</a> » work over here</code>
+</p>
